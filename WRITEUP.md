@@ -115,4 +115,4 @@ The parity bit is also calculated in the same way.
 
 ## Conclusion
 
-From here, it was trivial to prompt claude to create a few python-based tools for experimentation on my own machines. Once I confirmed that the decoded format was correct, I (Claude) created a simple web app for generating power and turbo cards for any Scan2Go machine.
+From here, it was trivial to measure the physical barcodes and prompt Claude to create a few python-based tools for experimentation on my own machines. Once I confirmed that the decoded format was correct, I (Claude) created a simple web app for generating power and turbo cards for any Scan2Go machine.
