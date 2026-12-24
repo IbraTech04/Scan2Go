@@ -8,7 +8,7 @@
 
 Generate Turbo and Power cards for your Scan2Go machines with this simple web app. 
 
-For info on how the cards work, see [WRITEUP.md](WRITEUP.md). The writeup is written akin to that of a blog; it is a good read if you are interested in the reverse engineering process, but it is not necessary to read it to use the card generator.
+For info on how the cards work, see [WRITEUP.md](WRITEUP.md). For a look inside the cars themselves, see [TOY_ELECTRONICS.md](TOY_ELECTRONICS.md). The writeup is written akin to that of a blog; it is a good read if you are interested in the reverse engineering process, but it is not necessary to read it to use the card generator.
 
 There is also a local Python script for generating cards, located in `tools/scan2go.py`. It is functionally identical to the web app, but it is a command-line tool that can be run locally on your machine. See the usage instructions in the script itself.
 

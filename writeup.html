@@ -13,6 +13,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
 main{max-width:800px;margin:0 auto;padding:24px 20px 48px}
 a{color:var(--power)}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+#next{margin:20px 0 0}
 a:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
 article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px clamp(18px,5vw,48px);margin-top:16px;overflow-wrap:break-word}
 h1,h2{line-height:1.2}
@@ -32,13 +34,25 @@ th{background:var(--bg)}
 </head>
 <body>
 <main>
-  <nav><a href="index.html">&larr; Back to the card maker</a></nav>
-  <article id="writeup"><p>Loading&hellip;</p><noscript><p>This page needs JavaScript. You can <a href="https://github.com/IbraTech04/Scan2Go/blob/main/WRITEUP.md">read the writeup on GitHub</a> instead.</p></noscript></article>
+  <nav><a href="blog.html">&larr; All posts</a><a href="index.html">Card maker</a></nav>
+  <article id="writeup"><p>Loading&hellip;</p><noscript><p>This page needs JavaScript. You can read <a href="https://github.com/IbraTech04/Scan2Go/blob/main/WRITEUP.md">the card format post</a> or <a href="https://github.com/IbraTech04/Scan2Go/blob/main/TOY_ELECTRONICS.md">the toy electronics post</a> on GitHub instead.</p></noscript></article>
+  <p id="next" hidden></p>
 </main>
 <script src="vendor/marked.min.js"></script>
 <script>
 "use strict";
-// Renders WRITEUP.md, so edit that file to change this page.
+// Renders a post from its Markdown file, so edit that file to change the page.
+// writeup.html shows the card format post; writeup.html?post=electronics shows the other.
+// To add a post, add it here and to blog.html.
+const POSTS={
+  cards:{file:"WRITEUP.md",title:"Scan2Go Card Format",about:"How the barcodes on Scan2Go power and turbo cards were reverse engineered.",next:"electronics"},
+  electronics:{file:"TOY_ELECTRONICS.md",title:"Scan2Go Toy Electronics",about:"What is inside a Scan2Go car, and how it knows which cards to accept.",next:"cards"}
+};
+const slug=new URLSearchParams(location.search).get("post");
+const post=Object.hasOwn(POSTS,slug)?POSTS[slug]:POSTS.cards;
+document.title=post.title;
+document.querySelector('meta[name="description"]').content=post.about;
+
 // Handles the simple $math$ the writeup uses: letters, numbers and _{subscripts}.
 const math={name:"math",level:"inline",
   start:s=>{ const i=s.indexOf("$"); return i<0?undefined:i; },
@@ -51,17 +65,21 @@ const math={name:"math",level:"inline",
 (async()=>{
   const el=document.getElementById("writeup");
   try{
-    const res=await fetch("WRITEUP.md");
+    const res=await fetch(post.file);
     if(!res.ok) throw new Error("HTTP "+res.status);
     marked.use({extensions:[math]});
-    el.innerHTML=marked.parse(await res.text());
+    // The photos are large, so only load each one as it is scrolled to.
+    el.innerHTML=marked.parse(await res.text()).replace(/<img /g,'<img loading="lazy" ');
     for(const t of el.querySelectorAll("table")){
       const d=document.createElement("div"); d.className="scroll"; t.replaceWith(d); d.append(t);
     }
   }catch(e){
     console.error(e);
-    el.innerHTML='<p>The writeup could not be loaded. You can <a href="https://github.com/IbraTech04/Scan2Go/blob/main/WRITEUP.md">read it on GitHub</a> instead.</p>';
+    el.innerHTML=`<p>This post could not be loaded. You can <a href="https://github.com/IbraTech04/Scan2Go/blob/main/${post.file}">read it on GitHub</a> instead.</p>`;
   }
+  const next=document.getElementById("next");
+  next.innerHTML=`Read next: <a href="writeup.html?post=${post.next}">${POSTS[post.next].title}</a>`;
+  next.hidden=false;
 })();
 </script>
 </body>
