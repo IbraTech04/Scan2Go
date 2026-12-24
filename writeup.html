@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan2Go Card Format</title>
+<meta name="description" content="How the barcodes on Scan2Go power and turbo cards were reverse engineered.">
+<meta name="theme-color" content="#0b3fb3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b3fb3'/%3E%3Cpath d='M2 8h12v6H2z' fill='%23fff'/%3E%3Cpath d='M3 8h3v6H3zM7 8h1v6H7zM9 8h2v6H9zM12 8h1v6h-1z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14181f;--mute:#5b6472;--line:#cfd5dd;--bg:#e9ecf0;--panel:#fff;--power:#0b3fb3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:800px;margin:0 auto;padding:24px 20px 48px}
+a{color:var(--power)}
+a:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px clamp(18px,5vw,48px);margin-top:16px;overflow-wrap:break-word}
+h1,h2{line-height:1.2}
+h1{margin:0 0 .6em;font-size:1.9rem;font-weight:800;font-style:italic}
+h2{margin:1.8em 0 .6em;font-size:1.3rem}
+img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px}
+code{font-family:Consolas,monospace;background:var(--bg);padding:.1em .35em;border-radius:4px}
+li+li{margin-top:.4em}
+.scroll{overflow-x:auto;margin:1.2em 0}
+table{border-collapse:collapse;font-size:.9375rem}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--bg)}
+.math{font-family:Cambria,Georgia,serif;font-style:italic}
+.math.block{display:block;text-align:center;font-size:1.2em}
+.math sub{font-size:.7em;font-style:normal}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="index.html">&larr; Back to the card maker</a></nav>
+  <article id="writeup"><p>Loading&hellip;</p><noscript><p>This page needs JavaScript. You can <a href="https://github.com/IbraTech04/Scan2Go/blob/main/WRITEUP.md">read the writeup on GitHub</a> instead.</p></noscript></article>
+</main>
+<script src="vendor/marked.min.js"></script>
+<script>
+"use strict";
+// Renders WRITEUP.md, so edit that file to change this page.
+// Handles the simple $math$ the writeup uses: letters, numbers and _{subscripts}.
+const math={name:"math",level:"inline",
+  start:s=>{ const i=s.indexOf("$"); return i<0?undefined:i; },
+  tokenizer(s){
+    const m=/^(\$\$?)([^$\n]+)\1/.exec(s);
+    if(m) return {type:"math",raw:m[0],text:m[2],block:m[1]==="$$"};
+  },
+  renderer:t=>`<span class="math${t.block?" block":""}">${t.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/-/g,"\u2212").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>")}</span>`};
+
+(async()=>{
+  const el=document.getElementById("writeup");
+  try{
+    const res=await fetch("WRITEUP.md");
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    marked.use({extensions:[math]});
+    el.innerHTML=marked.parse(await res.text());
+    for(const t of el.querySelectorAll("table")){
+      const d=document.createElement("div"); d.className="scroll"; t.replaceWith(d); d.append(t);
+    }
+  }catch(e){
+    console.error(e);
+    el.innerHTML='<p>The writeup could not be loaded. You can <a href="https://github.com/IbraTech04/Scan2Go/blob/main/WRITEUP.md">read it on GitHub</a> instead.</p>';
+  }
+})();
+</script>
+</body>
+</html>
